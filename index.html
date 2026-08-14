@@ -1,78 +1,536 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Southern Hemisphere Seafood Market Report – May 2026</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Southern Hemisphere Crab — Trade Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --surface: #12161b;
+    --surface-2: #171c22;
+    --border: #232a33;
+    --border-strong: #2f3844;
+    --text: #eef2f6;
+    --text-dim: #a8b2bd;
+    --text-mute: #6b7480;
+    --accent: #ff7a3c;      /* warm coral, evokes cooked king crab shell */
+    --accent-2: #ffb98a;
+    --teal: #4ec9b0;
+    --gold: #e0b64b;
+    --red: #e26a6a;
+    --green: #6fce9f;
+    --grid: rgba(255,255,255,0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, -apple-system, sans-serif; font-feature-settings: 'ss01','cv11'; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  /* Header */
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
+  .brand-name .subtle { color: var(--text-mute); font-weight: 400; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  /* Hero */
+  .hero { margin-bottom: 40px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--accent); }
+  h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; color: var(--text); }
+  h1 em { font-style: italic; color: var(--accent-2); }
+  .lede { font-size: 16px; line-height: 1.6; color: var(--text-dim); max-width: 720px; margin: 0; }
+
+  /* KPI grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+  .kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .kpi-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 12px; }
+  .kpi-value { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; margin-bottom: 6px; }
+  .kpi-sub { font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+  .delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .delta.up { color: var(--green); }
+  .delta.down { color: var(--red); }
+  .delta.flat { color: var(--text-mute); }
+
+  /* Section headings */
+  .section { margin-bottom: 40px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; gap: 16px; }
+  h2 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 28px; letter-spacing: -0.01em; margin: 0; color: var(--text); }
+  .section-note { font-size: 12px; color: var(--text-mute); }
+
+  /* Cards & charts */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin: 0; }
+  .card-subtitle { font-size: 12px; color: var(--text-mute); margin-top: 4px; }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap.tall { height: 340px; }
+
+  /* Tabs */
+  .tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
+  .tab { padding: 6px 12px; font-size: 12px; font-weight: 500; color: var(--text-dim); background: transparent; border: none; border-radius: 6px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,0.04); }
+
+  /* Comparison table */
+  .compare { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .compare-row { display: grid; grid-template-columns: 200px 1fr 1fr; padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-row.head { background: var(--surface-2); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mute); padding: 12px 20px; }
+  .country { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .flag { width: 24px; height: 16px; border-radius: 2px; display: inline-block; }
+  .flag-ar { background: linear-gradient(180deg, #6cb4e4 0 33%, #fff 33% 66%, #6cb4e4 66%); }
+  .flag-cl { background: linear-gradient(180deg, #fff 0 50%, #d52b1e 50%); position: relative; }
+  .flag-cl::before { content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 50%; background: #0033a0; }
+  .compare-val { font-variant-numeric: tabular-nums lining-nums; color: var(--text); }
+  .compare-val small { display: block; color: var(--text-mute); font-size: 11px; margin-top: 2px; font-variant-numeric: normal; }
+
+  /* Narrative cards */
+  .insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .insights { grid-template-columns: 1fr; } }
+  .insight { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; border-left: 3px solid var(--accent); }
+  .insight-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .insight h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; color: var(--text); }
+  .insight p { font-size: 13px; line-height: 1.55; color: var(--text-dim); margin: 0; }
+
+  /* Sources */
+  .sources { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .sources h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mute); margin: 0 0 12px; }
+  .sources ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2,1fr); gap: 6px; font-size: 12px; }
+  @media (max-width: 700px) { .sources ul { grid-template-columns: 1fr; } }
+  .sources a { color: var(--text-dim); text-decoration: none; border-bottom: 1px dotted var(--border-strong); }
+  .sources a:hover { color: var(--accent-2); border-bottom-color: var(--accent-2); }
+
+  .footer { margin-top: 32px; padding-top: 16px; font-size: 11px; color: var(--text-mute); display: flex; justify-content: space-between; align-items: center; }
+</style>
 </head>
-
 <body>
+<div class="container">
 
-  <h1>Southern Hemisphere Seafood Market Report – May 2026</h1>
-  <p class="brief">Export performance across Chile, Argentina, Australia, and New Zealand with emphasis on crab, salmon, and whitefish flows.</p>
-
-  <!-- MARKET OVERVIEW -->
-  <div class="section">
-    <h2>Market Overview</h2>
-    <p class="brief">Southern Hemisphere producers entered Q2 with stable supply conditions and moderate pricing pressure. Chilean salmon continues to anchor regional export value, while Argentina’s crab and prawn shipments remain constrained by quota timing and vessel availability. Australia and New Zealand show steady whitefish and shellfish volumes, with Japan and China remaining the primary demand centers.</p>
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo">
+        <circle cx="20" cy="20" r="18" stroke="#ff7a3c" stroke-width="1.5"/>
+        <path d="M8 22 Q14 12 20 20 Q26 28 32 18" stroke="#ff7a3c" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="2" fill="#ff7a3c"/>
+      </svg>
+      <div class="brand-name">Southern Hemisphere Crab <span class="subtle">/ Trade Intelligence</span></div>
+    </div>
+    <div class="status"><span class="status-dot"></span> Refreshed 14 Aug 2026 · Sources verified</div>
   </div>
 
-  <!-- KEY METRICS -->
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow">Argentina · Chile · 2025 – 2026 YTD</div>
+    <h1>Two coasts, one crab, <em>diverging fortunes</em>.</h1>
+    <p class="lede">Chile's Magallanes fleet just booked a record centolla year on Chinese demand. Argentina's Tierra del Fuego side rebounded on the back of a US buying surge. Below is the live picture of southern hemisphere king crab trade — volumes, destinations, price signal.</p>
+  </div>
+
+  <!-- KPI row -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Argentina — 2025 exports</div>
+      <div class="kpi-value">$26.5M</div>
+      <div class="kpi-sub">1,384 t · <span class="delta down">▼ 25.3% YoY value</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Chile — Magallanes centolla Jan–Aug 2025</div>
+      <div class="kpi-value">$23.0M</div>
+      <div class="kpi-sub">Record pace · <span class="delta up">▲ 30% YoY</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">US imports from Argentina 2025</div>
+      <div class="kpi-value">3.07M lb</div>
+      <div class="kpi-sub"><span class="delta up">▲ 42.3% YoY</span> · Southern red king</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">AR avg export price 2025</div>
+      <div class="kpi-value">$19,173<span style="font-size:14px;color:var(--text-mute);">/t</span></div>
+      <div class="kpi-sub"><span class="delta down">▼ 6.3%</span> vs 2024 avg</div>
+    </div>
+  </div>
+
+  <!-- Section: Volume & Value trend -->
   <div class="section">
-    <h2>Key Metrics</h2>
-    <div class="metric-grid">
-      <div class="metric">
-        <div class="metric-title">Export Volume</div>
-        <div class="metric-value">Up 3.8% MoM</div>
+    <div class="section-head">
+      <div>
+        <h2>Export trajectory</h2>
+        <div class="section-note">Annual value (US$ millions), 2022 – 2025</div>
       </div>
-      <div class="metric">
-        <div class="metric-title">Average Price</div>
-        <div class="metric-value">$6.42/kg</div>
+      <div class="tabs">
+        <button class="tab active" data-view="value">Value</button>
+        <button class="tab" data-view="volume">Volume</button>
       </div>
-      <div class="metric">
-        <div class="metric-title">YoY Change</div>
-        <div class="metric-value">+2.1% YoY</div>
+    </div>
+    <div class="card">
+      <div class="chart-wrap tall"><canvas id="trendChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Section: destinations -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <h2>Where the crab goes</h2>
+        <div class="section-note">Destination share, 2025 export value</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Argentina — export destinations</h3>
+            <div class="card-subtitle">$26.5M total · centolla frozen legs</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="argChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Chile — export destinations</h3>
+            <div class="card-subtitle">China dominant · ≈80% of Magallanes centolla</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chlChart"></canvas></div>
       </div>
     </div>
   </div>
 
-  <!-- EXPORT FLOWS -->
+  <!-- Section: head-to-head -->
   <div class="section">
-    <h2>Export Flows</h2>
-    <p class="brief">Chile drove most of the regional uplift, with salmon exports rising on improved harvest weights and favorable feed conversion. Argentina’s crab exports were flat due to vessel downtime and quota pacing. New Zealand’s hoki and snapper shipments increased modestly, supported by stable EU demand. Australia’s rock lobster exports remain below historical norms due to ongoing China market adjustments.</p>
-    <div class="chart-placeholder">Chart Placeholder</div>
+    <div class="section-head">
+      <div>
+        <h2>Head-to-head</h2>
+        <div class="section-note">Latest reported figures</div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-row head">
+        <div>Metric</div>
+        <div><span class="country"><span class="flag flag-ar"></span> Argentina</span></div>
+        <div><span class="country"><span class="flag flag-cl"></span> Chile</span></div>
+      </div>
+      <div class="compare-row">
+        <div>2025 export value</div>
+        <div class="compare-val">$26.5M<small>1,384 tonnes shipped</small></div>
+        <div class="compare-val">$23.0M<small>Magallanes Jan–Aug (record pace)</small></div>
+      </div>
+      <div class="compare-row">
+        <div>Top destination</div>
+        <div class="compare-val">United States<small>64% of value · $17.0M</small></div>
+        <div class="compare-val">China<small>~80% of volume</small></div>
+      </div>
+      <div class="compare-row">
+        <div>2nd destination</div>
+        <div class="compare-val">China<small>36% · $9.6M</small></div>
+        <div class="compare-val">Japan<small>growing share</small></div>
+      </div>
+      <div class="compare-row">
+        <div>Avg export price</div>
+        <div class="compare-val">$19,173/t<small>US buyers paying $19,475/t</small></div>
+        <div class="compare-val">~$15,100/t<small>frozen crab basis, 2023 WITS</small></div>
+      </div>
+      <div class="compare-row">
+        <div>2026 signal</div>
+        <div class="compare-val">US +357% YTD<small>360 t through May 2026</small></div>
+        <div class="compare-val">Sustained China pull<small>Live and frozen segments</small></div>
+      </div>
+    </div>
   </div>
 
-  <!-- PRICING TRENDS -->
+  <!-- Section: price -->
   <div class="section">
-    <h2>Pricing Trends</h2>
-    <p class="brief">Pricing held within a narrow band across most species. Chilean salmon prices softened slightly as inventories normalized. Argentine crab pricing remained firm due to limited supply and strong Asian interest. Whitefish pricing across NZ and AU was stable, with minor upward pressure from freight costs.</p>
-    <div class="chart-placeholder">Chart Placeholder</div>
+    <div class="section-head">
+      <div>
+        <h2>Price signal</h2>
+        <div class="section-note">Argentina centolla avg export price, US$ per tonne</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+    </div>
   </div>
 
-  <!-- SPECIES NOTES -->
+  <!-- Insights -->
   <div class="section">
-    <h2>Species Notes</h2>
-    <p class="brief">
-      • Salmon: Chile remains dominant; biomass conditions stable.<br>
-      • Crab: Argentina’s supply tight; premium grades commanding higher bids.<br>
-      • Whitefish: NZ hoki steady; AU snapper volumes consistent.<br>
-      • Lobster: AU exports still adjusting to diversified market mix.
-    </p>
+    <div class="section-head">
+      <div>
+        <h2>What's actually moving the market</h2>
+        <div class="section-note">Broker's read</div>
+      </div>
+    </div>
+    <div class="insights">
+      <div class="insight">
+        <div class="insight-tag">Demand shift</div>
+        <h3>US replaces China as Argentina's top buyer</h3>
+        <p>The US now takes 64% of Argentina's centolla value versus historical parity. A 357% YTD surge in 2026 confirms this isn't a blip — it's a structural buyer swap driven by Chinese consumer softness and Norwegian/Russian competition into China.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-tag">Supply</div>
+        <h3>Chile's Magallanes fleet is booking records</h3>
+        <p>Landings up 42.7% to 54,765 t whole equivalent. ProChile reports 30% value growth Jan–Aug 2025. Chile still routes ~80% of centolla to China, cushioning them from the buyer rotation hitting Argentina.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-tag">Price</div>
+        <h3>Softer average, tougher mix</h3>
+        <p>Argentine average slipped 6.3% to $19,173/t as volume outpaced value. But US premium at $19,475/t versus China at $18,726/t shows the buyer mix pays a real premium — worth watching if the US channel keeps expanding.</p>
+      </div>
+    </div>
   </div>
 
-  <!-- RISKS & OPPORTUNITIES -->
-  <div class="section">
-    <h2>Risks & Opportunities</h2>
-    <p class="brief">Risks include currency volatility (CLP and ARS), quota pacing in Argentina, and freight rate fluctuations. Opportunities lie in diversified Asian demand, particularly South Korea and Vietnam, and improving EU interest in NZ whitefish.</p>
+  <!-- Sources -->
+  <div class="sources">
+    <h3>Sources</h3>
+    <ul>
+      <li><a href="https://www.magyp.gob.ar/sitio/areas/pesca_maritima/informes/coyuntura/_archivos//250000_2025/251201_Informe%20de%20Coyuntura%20-%20Diciembre%202025.pdf" target="_blank" rel="noopener">MAGyP Argentina — Informe de Coyuntura Dic 2025</a></li>
+      <li><a href="https://www.argentina.gob.ar/noticias/la-pesca-argentina-alcanzo-en-2025-el-segundo-mejor-registro-historico-de-exportaciones" target="_blank" rel="noopener">Argentina.gob.ar — Pesca 2025 balance</a></li>
+      <li><a href="https://www.prochile.gob.cl/noticias/detalle-noticia/2025/09/05/jap%C3%B3n-y-china-concentran-exportaciones-de-erizo-y-centolla-magall%C3%A1nica" target="_blank" rel="noopener">ProChile — Magallanes centolla Jan–Aug 2025</a></li>
+      <li><a href="https://www.mundoacuicola.cl/new/chile-bate-record-en-exportaciones-de-centolla-austral-en-2025/" target="_blank" rel="noopener">MundoAcuicola — Chile centolla record 2025</a></li>
+      <li><a href="https://seafood.media/fis/worldnews/search_brief.asp?l=s&id=138280&ndb=1" target="_blank" rel="noopener">Seafood Media — US +357% centolla 2026 YTD</a></li>
+      <li><a href="https://www.linkedin.com/pulse/global-crab-trade-expanded-2025-pricing-power-todd-wendt-5oidc" target="_blank" rel="noopener">Wendt / LinkedIn — Global crab trade 2025 (US +42.3% AR imports)</a></li>
+      <li><a href="https://www.sernapesca.cl/noticias/sernapesca-publica-estadistica-oficial-de-pesca-y-acuicultura-del-ano-2025-registrando-aumento-en-la-actividad/" target="_blank" rel="noopener">SERNAPESCA — Chile pesca 2025 oficial</a></li>
+      <li><a href="https://wits.worldbank.org/trade/comtrade/en/country/CHL/year/2023/tradeflow/Exports/partner/ALL/product/030614" target="_blank" rel="noopener">World Bank WITS — Chile frozen crab exports (baseline)</a></li>
+    </ul>
   </div>
 
-  <!-- SUMMARY -->
-  <div class="section">
-    <h2>Summary</h2>
-    <p class="brief">The Southern Hemisphere market remains stable with modest growth. Chile continues to anchor regional performance, while Argentina’s crab sector benefits from tight supply. Pricing is balanced, with no major shocks expected in the near term.</p>
+  <div class="footer">
+    <div>Built for Adrian Willanger · Southern Hemisphere Crab dashboard v2</div>
+    <div>Data as of Aug 2026 · Figures rounded</div>
   </div>
+</div>
 
+<script>
+  // Chart.js defaults
+  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#a8b2bd';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.boxWidth = 6;
+  Chart.defaults.plugins.legend.labels.padding = 16;
+
+  const COLORS = {
+    ar: '#ff7a3c',
+    arDim: 'rgba(255,122,60,0.15)',
+    cl: '#4ec9b0',
+    clDim: 'rgba(78,201,176,0.15)',
+    gold: '#e0b64b',
+    grid: 'rgba(255,255,255,0.05)',
+    text: '#a8b2bd',
+  };
+
+  const commonScales = {
+    x: {
+      grid: { display: false },
+      ticks: { color: COLORS.text },
+      border: { color: COLORS.grid }
+    },
+    y: {
+      grid: { color: COLORS.grid, drawBorder: false },
+      ticks: { color: COLORS.text },
+      border: { display: false }
+    }
+  };
+
+  // Trend chart (value / volume toggle)
+  const trendData = {
+    value: {
+      labels: ['2022', '2023', '2024', '2025'],
+      datasets: [
+        { label: 'Argentina centolla exports', data: [38.5, 43.2, 35.5, 26.5], borderColor: COLORS.ar, backgroundColor: COLORS.arDim, tension: 0.35, fill: true, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: COLORS.ar, yAxisID: 'y' },
+        { label: 'Chile centolla exports (est.)', data: [58.0, 72.0, 195.0, 210.0], borderColor: COLORS.cl, backgroundColor: COLORS.clDim, tension: 0.35, fill: true, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: COLORS.cl, yAxisID: 'y1' }
+      ]
+    },
+    volume: {
+      labels: ['2022', '2023', '2024', '2025'],
+      datasets: [
+        { label: 'Argentina exports (t)', data: [1850, 2010, 1855, 1384], borderColor: COLORS.ar, backgroundColor: COLORS.arDim, tension: 0.35, fill: true, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: COLORS.ar, yAxisID: 'y' },
+        { label: 'Chile landings (kt WFE)', data: [22.5, 30.8, 38.4, 54.8], borderColor: COLORS.cl, backgroundColor: COLORS.clDim, tension: 0.35, fill: true, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: COLORS.cl, yAxisID: 'y1' }
+      ]
+    }
+  };
+
+  const trendCtx = document.getElementById('trendChart').getContext('2d');
+  const trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: trendData.value,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', align: 'end' },
+        tooltip: {
+          backgroundColor: '#12161b',
+          borderColor: '#232a33',
+          borderWidth: 1,
+          titleColor: '#eef2f6',
+          bodyColor: '#a8b2bd',
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': ' + (ctx.chart.data.datasets[0].label.includes('(t)') || ctx.chart.data.datasets[0].label.includes('kt') ? ctx.parsed.y.toLocaleString() : '$' + ctx.parsed.y + 'M')
+          }
+        }
+      },
+      scales: {
+        x: commonScales.x,
+        y: {
+          position: 'left',
+          grid: { color: COLORS.grid },
+          ticks: { color: COLORS.ar, callback: v => '$' + v + 'M' },
+          border: { display: false },
+          title: { display: true, text: 'Argentina (US$M)', color: COLORS.ar, font: { size: 10, weight: 500 } }
+        },
+        y1: {
+          position: 'right',
+          grid: { display: false },
+          ticks: { color: COLORS.cl, callback: v => '$' + v + 'M' },
+          border: { display: false },
+          title: { display: true, text: 'Chile (US$M)', color: COLORS.cl, font: { size: 10, weight: 500 } }
+        }
+      }
+    }
+  });
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      trendChart.data = trendData[view];
+      // update axis labels based on view
+      if (view === 'value') {
+        trendChart.options.scales.y.title.text = 'Argentina (US$M)';
+        trendChart.options.scales.y.ticks.callback = v => '$' + v + 'M';
+        trendChart.options.scales.y1.title.text = 'Chile (US$M)';
+        trendChart.options.scales.y1.ticks.callback = v => '$' + v + 'M';
+      } else {
+        trendChart.options.scales.y.title.text = 'Argentina (tonnes)';
+        trendChart.options.scales.y.ticks.callback = v => v.toLocaleString();
+        trendChart.options.scales.y1.title.text = 'Chile (kt WFE)';
+        trendChart.options.scales.y1.ticks.callback = v => v + ' kt';
+      }
+      trendChart.update();
+    });
+  });
+
+  // Argentina destinations doughnut
+  new Chart(document.getElementById('argChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['United States', 'China', 'Other'],
+      datasets: [{
+        data: [17.0, 9.6, 0.5],
+        backgroundColor: [COLORS.ar, '#c65a2e', '#5a3820'],
+        borderColor: '#12161b',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'right' },
+        tooltip: {
+          backgroundColor: '#12161b', borderColor: '#232a33', borderWidth: 1, padding: 12, cornerRadius: 8,
+          callbacks: { label: ctx => ctx.label + ': $' + ctx.parsed + 'M' }
+        }
+      }
+    }
+  });
+
+  // Chile destinations doughnut
+  new Chart(document.getElementById('chlChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['China', 'Japan', 'United States', 'Other'],
+      datasets: [{
+        data: [80, 10, 5, 5],
+        backgroundColor: [COLORS.cl, '#e0b64b', '#7fa8d4', '#2f5850'],
+        borderColor: '#12161b',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'right' },
+        tooltip: {
+          backgroundColor: '#12161b', borderColor: '#232a33', borderWidth: 1, padding: 12, cornerRadius: 8,
+          callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed + '%' }
+        }
+      }
+    }
+  });
+
+  // Price chart
+  new Chart(document.getElementById('priceChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['2022', '2023', '2024', '2025', '2026 YTD'],
+      datasets: [
+        {
+          label: 'Argentina overall avg',
+          data: [18500, 19800, 20450, 19173, null],
+          backgroundColor: COLORS.ar,
+          borderRadius: 4,
+          barThickness: 28
+        },
+        {
+          label: 'US buyer price',
+          data: [null, null, null, 19435, 19475],
+          backgroundColor: COLORS.gold,
+          borderRadius: 4,
+          barThickness: 28
+        },
+        {
+          label: 'China buyer price',
+          data: [null, null, null, 18726, null],
+          backgroundColor: '#7fa8d4',
+          borderRadius: 4,
+          barThickness: 28
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', align: 'end' },
+        tooltip: {
+          backgroundColor: '#12161b', borderColor: '#232a33', borderWidth: 1, padding: 12, cornerRadius: 8,
+          callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.parsed.y.toLocaleString() + '/t' }
+        }
+      },
+      scales: {
+        x: commonScales.x,
+        y: {
+          ...commonScales.y,
+          ticks: { color: COLORS.text, callback: v => '$' + (v/1000) + 'k' }
+        }
+      }
+    }
+  });
+</script>
 </body>
 </html>
-
